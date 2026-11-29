@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>브랜드 컨셉에서 여러 화면까지</title>
+<style>
+/* 블루프린트 톤 - docent 디자인 토큰 정본
+   2026-08-22 확정 (사용자 3안 비교 후 A 선택)
+   색을 이 파일 밖에서 직접 쓰지 않는다. 전부 토큰 경유. */
+
+:root{
+  --ground:#F4F6FA;
+  --card:#FFFFFF;
+  --ink:#0E1B33;
+  --mute:#4C5C78;
+  --line:#DCE3EF;
+  --figure-line:#7283A1;
+  --accent:#2B57C4;
+  --accent-soft:#E2E9F8;
+  --on-accent:#FFFFFF;
+  --deep:#0E1B33;
+  --on-deep:#C9D6EC;
+  --accent-deep:#7FA3F0;
+  --shadow:0 1px 0 rgba(14,27,51,.04), 0 12px 26px -22px rgba(14,27,51,.55);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0B1220;
+    --card:#131C2E;
+    --ink:#E4EAF6;
+    --mute:#94A3BE;
+    --line:#24304A;
+    --figure-line:#7085A8;
+    --accent:#6E96F0;
+    --accent-soft:#1A2540;
+    --on-accent:#0B1220;
+    --deep:#060B16;
+    --on-deep:#C4D0E6;
+    --accent-deep:#6E96F0;
+    --shadow:0 1px 0 rgba(0,0,0,.35), 0 14px 30px -24px #000;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0B1220;
+  --card:#131C2E;
+  --ink:#E4EAF6;
+  --mute:#94A3BE;
+  --line:#24304A;
+  --figure-line:#7085A8;
+  --accent:#6E96F0;
+  --accent-soft:#1A2540;
+  --on-accent:#0B1220;
+  --deep:#060B16;
+  --on-deep:#C4D0E6;
+  --accent-deep:#6E96F0;
+  --shadow:0 1px 0 rgba(0,0,0,.35), 0 14px 30px -24px #000;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--ground);
+  color:var(--ink);
+  font-family:"Pretendard Variable",Pretendard,"Noto Sans KR",-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:16.5px;
+  line-height:1.8;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:780px;margin:0 auto;padding:56px 24px 72px;display:flex;flex-direction:column;gap:44px;overflow-wrap:anywhere}
+
+h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.035em;line-height:1.26;word-break:keep-all}
+h1{font-size:clamp(30px,5.4vw,42px);text-wrap:balance}
+h2{font-size:clamp(21px,3.4vw,26px);letter-spacing:-.03em}
+h3{font-size:clamp(18px,2.8vw,22px);letter-spacing:-.025em;text-wrap:balance}
+p{margin:0;word-break:keep-all}
+a{color:var(--accent);text-underline-offset:3px}
+.lede{font-size:clamp(16px,2.4vw,17.5px);color:var(--mute);max-width:58ch}
+.accent{color:var(--accent)}
+
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+.dash{height:3px;background:repeating-linear-gradient(90deg,var(--accent) 0 22px,transparent 22px 30px);opacity:.55}
+
+header{display:flex;flex-direction:column;gap:14px}
+section{display:flex;flex-direction:column;gap:16px}
+section > p{max-width:60ch;color:var(--mute)}
+
+.summary{
+  display:grid;gap:6px;margin:0;padding:16px 20px 16px 40px;
+  background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:4px;
+  color:var(--ink);word-break:keep-all;
+}
+.summary li::marker{color:var(--accent)}
+
+.lesson-steps{
+  --step-rail:32px;
+  --step-pad-y:16px;
+  --step-title-size:clamp(18px,2.8vw,22px);
+  --step-center:calc(1px + var(--step-pad-y) + .63 * var(--step-title-size));
+  list-style:none;margin:0;padding:0;counter-reset:lesson;
+}
+.lesson-steps > li{
+  position:relative;counter-increment:lesson;
+  display:grid;grid-template-columns:var(--step-rail) minmax(0,1fr);column-gap:16px;
+}
+.lesson-steps > li:not(:last-child){padding-bottom:22px}
+.lesson-steps > li:not(:last-child)::after{
+  content:"";position:absolute;
+  inset:var(--step-center) auto calc(-1 * var(--step-center)) calc(var(--step-rail) / 2 - 1px);
+  width:2px;background:var(--accent);
+}
+.lesson-steps > li::before{
+  content:counter(lesson);display:grid;place-items:center;
+  position:relative;z-index:1;margin-top:calc(var(--step-center) - var(--step-rail) / 2);
+  width:var(--step-rail);height:var(--step-rail);border-radius:50%;
+  background:var(--accent);color:var(--on-accent);
+  font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;
+}
+.lesson-steps .body{
+  min-width:0;display:flex;flex-direction:column;gap:10px;
+  padding:var(--step-pad-y) 20px;background:var(--card);border:1px solid var(--line);border-radius:4px;
+}
+.lesson-steps h3{font-size:var(--step-title-size)}
+.lesson-steps .body > p{color:var(--mute)}
+.step-figure{padding:12px;box-shadow:none}
+.step-figure svg{max-width:240px;margin-inline:auto}
+.step-figure figcaption{margin-top:8px}
+
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:24px;box-shadow:var(--shadow)}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:var(--mute);margin-top:16px;text-align:center;word-break:keep-all}
+
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:22px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow)}
+.note b{font-size:16.5px;font-weight:700;letter-spacing:-.02em;color:var(--accent)}
+.note p{font-size:15px;color:var(--mute);line-height:1.75}
+
+/* 단계 카드 - 자식이 둘 이상이면 반드시 .body 로 감싼다.
+   감싸지 않으면 grid/flex 항목이 쪼개져 한 글자씩 줄바꿈된다 (2026-08-22 실측 버그). */
+ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:s}
+ol.steps li{
+  counter-increment:s;display:flex;gap:16px;align-items:flex-start;
+  background:var(--card);border:1px solid var(--line);border-radius:4px;padding:16px 20px;box-shadow:var(--shadow);
+}
+ol.steps li::before{
+  content:counter(s,decimal-leading-zero);
+  flex:0 0 auto;font-size:13px;font-weight:700;letter-spacing:.06em;
+  color:var(--accent);padding-top:5px;font-variant-numeric:tabular-nums;
+}
+ol.steps .body{display:flex;flex-direction:column;min-width:0}
+ol.steps b{font-size:16px;font-weight:700;letter-spacing:-.02em;word-break:keep-all}
+ol.steps span{color:var(--mute);font-size:15px;word-break:keep-all}
+
+.deep{background:var(--deep);color:var(--on-deep);border-radius:4px;padding:26px 28px;display:flex;flex-direction:column;gap:14px}
+.deep h2{color:#fff}
+.deep .eyebrow{color:var(--accent-deep)}
+.deep ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.75}
+.deep li::marker{color:var(--accent-deep)}
+.deep b{color:#fff}
+.deep a{color:var(--accent-deep)}
+
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);word-break:keep-all}
+th{font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+td.num{font-variant-numeric:tabular-nums;text-align:right}
+.table-scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:8px 16px;box-shadow:var(--shadow)}
+
+footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:20px}
+footer .source-id{white-space:nowrap}
+footer code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+
+@media (max-width:560px){
+  figure{overflow-x:auto}
+  figure svg{min-width:470px}
+  .wrap{padding:36px 16px 56px;gap:32px}
+  .lesson-steps{--step-pad-y:12px}
+  .lesson-steps > li{column-gap:10px}
+  .lesson-steps .body{padding-inline:12px}
+  .step-figure{padding:8px}
+  .step-figure svg{min-width:0}
+}
+@media print{
+  body{background:#fff}
+  .wrap{max-width:none;padding:0}
+  figure,.note,ol.steps li{box-shadow:none;break-inside:avoid}
+  section:not(:has(.lesson-steps)),.lesson-steps > li{break-inside:avoid}
+}
+</style>
+
+<!-- humanized:3626e2a0ed10 -->
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>한 브랜드의 디자인 규칙으로 여러 화면을 만듭니다</h1>
+    <ul class="summary" aria-label="세 줄 요약">
+      <li>design-system-builder는 브랜드가 주려는 인상을 화면에 쓸 규칙으로 바꾸는 도구입니다.</li>
+      <li>주요 버튼의 색과 여백을 정해 두면 여러 화면에서 같은 기준을 쓸 수 있습니다.</li>
+      <li>같은 규칙으로 화면 예시와 실제 웹 화면에 적용할 파일을 만듭니다.</li>
+    </ul>
+  </header>
+
+  <section>
+    <h2>왜 알아야 합니까?</h2>
+    <p>같은 서비스인데 홈의 주요 버튼은 진한 파란색이고 설정 화면에서는 옅은 파란색이라고 가정합니다. 버튼의 안쪽 여백도 다르면 두 버튼이 같은 역할인지 알아보기 어렵습니다. 여러 화면이 함께 쓰는 디자인 규칙을 <strong>디자인 시스템</strong>이라고 합니다. 디자인 시스템은 두 화면의 주요 버튼에 적용할 색과 안쪽 여백을 공통으로 정합니다.</p>
+  </section>
+
+  <section aria-labelledby="step-heading">
+    <h2 id="step-heading">브랜드의 인상이 화면에 반영되는 과정</h2>
+    <ol class="lesson-steps" role="list">
+      <li>
+        <div class="body">
+          <h3>원하는 인상을 파일에 기록합니다</h3>
+          <p>두 화면에 같은 인상을 주려면 먼저 어떤 인상인지 정합니다. 인터뷰에서는 브랜드가 얼마나 차분하거나 역동적인지 묻습니다. 이런 기준 다섯 가지로 브랜드 인상을 수치화합니다. 사용자는 <code>brand.json</code>에서 인상과 필수 조건을 확인한 뒤 확정합니다.</p>
+          <figure class="step-figure">
+            <svg viewBox="0 0 216 144" role="img" aria-label="인터뷰에서 차분하고 단정한 인상을 예로 정합니다. 사용자가 인상과 조건을 기록한 brand.json을 확인하고 확정합니다." font-size="16" text-anchor="middle">
+              <rect x="16" y="5" width="184" height="57" rx="4" fill="var(--card)" stroke="var(--figure-line)"/>
+              <text x="108" y="28" fill="var(--mute)">인상 예시</text>
+              <text x="108" y="51" fill="var(--ink)" font-weight="700">차분하고 단정함</text>
+              <path d="M108 70 V94 M102 88 L108 94 L114 88" fill="none" stroke="var(--accent)" stroke-width="2"/>
+              <rect x="16" y="102" width="184" height="36" rx="4" fill="var(--accent-soft)" stroke="var(--figure-line)"/>
+              <text x="108" y="126" fill="var(--ink)" font-weight="700">brand.json</text>
+            </svg>
+            <figcaption>사용자가 확인한 인상과 조건이 다음 단계의 입력이 됩니다.</figcaption>
+          </figure>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <h3>인상에 맞는 디자인 규칙을 고릅니다</h3>
+          <p>색과 글꼴, 모서리 모양 등을 함께 정한 기본 규칙 묶음을 <strong>레시피</strong>라고 합니다. 생성기는 기본 제공 레시피 10개 가운데 필수 조건을 충족하는 후보만 남깁니다. 예를 들어 데이터가 많은 화면이라면 그 배치를 지원하는 규칙이 필요합니다. 남은 후보 중 확정한 인상에 가장 가까운 레시피를 기본으로 고릅니다. 사용자는 조건을 충족한 후보 중에서 다른 레시피를 선택할 수도 있습니다.</p>
+          <figure class="step-figure">
+            <svg viewBox="0 0 216 222" role="img" aria-label="레시피 10개에서 필수 조건에 맞는 후보만 남깁니다. 남은 후보의 인상을 비교해 가장 가까운 기본 레시피를 고릅니다." font-size="16" text-anchor="middle">
+              <g fill="var(--card)" stroke="var(--figure-line)">
+                <rect x="16" y="5" width="184" height="34" rx="4"/>
+                <rect x="16" y="64" width="184" height="34" rx="4"/>
+                <rect x="16" y="123" width="184" height="34" rx="4"/>
+              </g>
+              <rect x="16" y="182" width="184" height="34" rx="4" fill="var(--accent-soft)" stroke="var(--figure-line)"/>
+              <g fill="none" stroke="var(--accent)" stroke-width="2">
+                <path d="M108 44 V59 M103 54 L108 59 L113 54"/>
+                <path d="M108 103 V118 M103 113 L108 118 L113 113"/>
+                <path d="M108 162 V177 M103 172 L108 177 L113 172"/>
+              </g>
+              <g fill="var(--ink)">
+                <text x="108" y="28">레시피 10개</text>
+                <text x="108" y="87">필수 조건 확인</text>
+                <text x="108" y="146">남은 후보의 인상 비교</text>
+                <text x="108" y="205" font-weight="700">기본 레시피</text>
+              </g>
+            </svg>
+            <figcaption>필수 조건을 충족해야 인상을 비교하는 후보에 포함됩니다.</figcaption>
+          </figure>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <h3>같은 역할에는 같은 값을 씁니다</h3>
+          <p>생성기는 고른 레시피의 규칙에 사용자가 선택한 조정을 반영합니다. <strong>디자인 토큰</strong>은 화면에서 반복해 쓸 값과 그 이름을 묶은 규칙입니다. 주요 버튼의 색과 안쪽 여백이 그 예입니다. 생성기는 이 규칙을 <code>tokens.json</code>에 정리합니다. 홈과 설정의 주요 버튼이 같은 토큰을 사용하면 색과 여백이 일치합니다.</p>
+          <figure class="step-figure">
+            <svg viewBox="0 0 216 188" role="img" aria-label="tokens.json에 정리한 주요 버튼의 색과 안쪽 여백을 홈과 설정 화면의 주요 버튼에 똑같이 적용한 예입니다." font-size="16" text-anchor="middle">
+              <rect x="16" y="5" width="184" height="61" rx="4" fill="var(--accent-soft)" stroke="var(--figure-line)"/>
+              <text x="108" y="30" fill="var(--ink)" font-weight="700">tokens.json</text>
+              <text x="108" y="54" fill="var(--ink)">주요 버튼의 색과 여백</text>
+              <g fill="none" stroke="var(--accent)" stroke-width="2">
+                <path d="M108 72 V83 H56 V101 M51 96 L56 101 L61 96"/>
+                <path d="M108 83 H160 V101 M155 96 L160 101 L165 96"/>
+              </g>
+              <g fill="var(--card)" stroke="var(--figure-line)">
+                <rect x="10" y="107" width="92" height="75" rx="4"/>
+                <rect x="114" y="107" width="92" height="75" rx="4"/>
+              </g>
+              <g fill="var(--ink)">
+                <text x="56" y="132">홈</text>
+                <text x="160" y="132">설정</text>
+              </g>
+              <g fill="var(--accent)">
+                <rect x="24" y="142" width="64" height="33" rx="4"/>
+                <rect x="128" y="142" width="64" height="33" rx="4"/>
+              </g>
+              <g fill="var(--on-accent)" font-weight="700">
+                <text x="56" y="164">시작</text>
+                <text x="160" y="164">저장</text>
+              </g>
+            </svg>
+            <figcaption>홈의 시작 버튼과 설정의 저장 버튼은 같은 색과 안쪽 여백을 씁니다.</figcaption>
+          </figure>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <h3>글자와 배경의 밝기 차이를 검사합니다</h3>
+          <p>글자색과 배경색의 밝기 차이를 <strong>대비</strong>라고 합니다. 같은 색을 여러 화면에 적용하기 전에 글자가 배경에서 구분되는지 검사합니다. 생성기는 주요 버튼의 글자색과 배경색 등 등록된 조합의 대비를 웹 콘텐츠 접근성 지침(WCAG)의 기준과 비교합니다. 토큰을 만드는 단계(<code>build</code>)에서 대비 오류가 남으면 <code>tokens.json</code>을 쓰지 않습니다.</p>
+          <figure class="step-figure">
+            <svg viewBox="0 0 216 84" role="img" aria-label="같은 배경 위에 저장이라는 글자를 두 가지 색으로 표시했습니다. 왼쪽 글자와 배경의 밝기 차이가 오른쪽보다 큽니다." font-size="16" text-anchor="middle">
+              <text x="56" y="23" fill="var(--ink)">큰 대비</text>
+              <text x="160" y="23" fill="var(--ink)">작은 대비</text>
+              <g fill="var(--accent-soft)" stroke="var(--figure-line)">
+                <rect x="10" y="35" width="92" height="42" rx="4"/>
+                <rect x="114" y="35" width="92" height="42" rx="4"/>
+              </g>
+              <text x="56" y="62" fill="var(--ink)" font-weight="700">저장</text>
+              <text x="160" y="62" fill="var(--mute)" font-weight="700">저장</text>
+            </svg>
+            <figcaption>같은 배경에서도 글자색에 따라 대비가 달라집니다. 생성기는 계산한 대비를 용도별 기준과 비교합니다.</figcaption>
+          </figure>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <h3>같은 규칙을 여러 파일에 적용합니다</h3>
+          <p>생성기는 검사한 <code>tokens.json</code>을 바탕으로 용도별 파일을 만듭니다. <code>styleguide.html</code>에서 색과 버튼 같은 요소를 확인합니다. <code>demo.html</code>은 같은 요소를 실제 화면 배치에 적용한 예시입니다. 웹 화면을 만드는 사람은 <code>tokens.css</code>를 가져와 같은 규칙을 적용합니다.</p>
+          <p><code>DESIGN.md</code>에는 디자인 결정의 이유가, <code>contract.json</code>에는 도구가 읽을 사용 규칙이 들어 있습니다. 결과 파일에 기록된 토큰 식별값(해시)을 현재 토큰의 식별값과 비교할 수 있습니다.</p>
+          <figure class="step-figure">
+            <svg viewBox="0 0 216 187" role="img" aria-label="같은 tokens.json에서 화면 배치를 보여 주는 demo.html과 웹 화면에 규칙을 적용할 때 쓰는 tokens.css를 생성합니다." font-size="16" text-anchor="middle">
+              <rect x="9" y="5" width="198" height="36" rx="4" fill="var(--accent-soft)" stroke="var(--figure-line)"/>
+              <text x="108" y="29" fill="var(--ink)" font-weight="700">tokens.json</text>
+              <g fill="none" stroke="var(--accent)" stroke-width="2">
+                <path d="M23 47 V153"/>
+                <path d="M23 86 H39 M34 81 L39 86 L34 91"/>
+                <path d="M23 153 H39 M34 148 L39 153 L34 158"/>
+              </g>
+              <g fill="var(--card)" stroke="var(--figure-line)">
+                <rect x="45" y="58" width="162" height="56" rx="4"/>
+                <rect x="45" y="125" width="162" height="56" rx="4"/>
+              </g>
+              <g fill="var(--ink)">
+                <text x="126" y="81" font-weight="700">demo.html</text>
+                <text x="126" y="103">화면 배치 예시</text>
+                <text x="126" y="148" font-weight="700">tokens.css</text>
+                <text x="126" y="170">웹에 적용할 규칙</text>
+              </g>
+            </svg>
+            <figcaption>화면 예시에서 확인한 규칙을 실제 웹 화면에도 적용할 수 있습니다.</figcaption>
+          </figure>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section>
+    <div class="deep">
+      <h2>마지막 정리</h2>
+      <p>브랜드의 인상을 확정하면 생성기는 그 인상에 맞춘 디자인 토큰으로 여러 파일을 만듭니다. 같은 버전의 생성기를 기본 레시피 파일로 실행하면 같은 <code>brand.json</code>에서 바이트 단위로 같은 결과 파일을 얻습니다.</p>
+      <p><b>다음에 볼 것</b> 예시와 실행 방법을 확인하십시오. <a href="https://github.com/dennis7676/design-system-builder">design-system-builder 저장소</a></p>
+    </div>
+  </section>
+
+  <footer>근거 <a href="https://github.com/dennis7676/design-system-builder/blob/main/SKILL.md">브랜드 인터뷰</a>, <a href="https://github.com/dennis7676/design-system-builder/tree/main/references/recipes">기본 레시피</a>, <a href="https://github.com/dennis7676/design-system-builder/blob/main/src/validator.ts#L684-L762">색 대비 검사</a>, <a href="https://github.com/dennis7676/design-system-builder/tree/main/examples">생성 예시</a>, <a href="https://github.com/dennis7676/design-system-builder/blob/main/README.md#L41-L53">파일별 용도</a></footer>
+</div>
+</body>
+</html>

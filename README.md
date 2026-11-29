@@ -10,6 +10,7 @@
 | 이름으로 서버 주소 찾기 | [DNS](examples/dns.html) | [소스](examples/dns-source.html) | [캡처](docs/screenshots/dns-light-1280.png) | [캡처](docs/screenshots/dns-dark-390.png) |
 | 오타 수정 제안에서 병합까지 | [풀 리퀘스트](examples/pull-request.html) | [소스](examples/pull-request-source.html) | [캡처](docs/screenshots/pull-request-light-1280.png) | [캡처](docs/screenshots/pull-request-dark-390.png) |
 | 지난 이자에 붙는 이자 | [복리](examples/compound-interest.html) | [소스](examples/compound-interest-source.html) | [캡처](docs/screenshots/compound-interest-light-1280.png) | [캡처](docs/screenshots/compound-interest-dark-390.png) |
+| 브랜드 컨셉에서 일관된 화면까지 | [design-system-builder](examples/design-system-builder.html) | [소스](examples/design-system-builder-source.html) | [캡처](docs/screenshots/design-system-builder-light-1280.png) | [캡처](docs/screenshots/design-system-builder-dark-390.png) |
 
 ## 설치와 사용
 
@@ -74,6 +75,7 @@ docent is a Claude Code skill that explains an unfamiliar topic on a single HTML
 | Find a server address by name | [DNS](examples/dns.html) | [Source](examples/dns-source.html) | [Screenshot](docs/screenshots/dns-light-1280.png) | [Screenshot](docs/screenshots/dns-dark-390.png) |
 | Propose a typo fix and get it merged | [Pull request](examples/pull-request.html) | [Source](examples/pull-request-source.html) | [Screenshot](docs/screenshots/pull-request-light-1280.png) | [Screenshot](docs/screenshots/pull-request-dark-390.png) |
 | Earn interest on previous interest | [Compound interest](examples/compound-interest.html) | [Source](examples/compound-interest-source.html) | [Screenshot](docs/screenshots/compound-interest-light-1280.png) | [Screenshot](docs/screenshots/compound-interest-dark-390.png) |
+| From one brand concept to consistent screens | [design-system-builder](examples/design-system-builder.html) | [Source](examples/design-system-builder-source.html) | [Screenshot](docs/screenshots/design-system-builder-light-1280.png) | [Screenshot](docs/screenshots/design-system-builder-dark-390.png) |
 
 ### Install and use
 
