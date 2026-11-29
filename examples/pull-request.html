@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>풀 리퀘스트가 원본에 반영되기까지</title>
+<style>
+/* 블루프린트 톤 - docent 디자인 토큰 정본
+   2026-08-22 확정 (사용자 3안 비교 후 A 선택)
+   색을 이 파일 밖에서 직접 쓰지 않는다. 전부 토큰 경유. */
+
+:root{
+  --ground:#F4F6FA;
+  --card:#FFFFFF;
+  --ink:#0E1B33;
+  --mute:#4C5C78;
+  --line:#DCE3EF;
+  --figure-line:#7283A1;
+  --accent:#2B57C4;
+  --accent-soft:#E2E9F8;
+  --on-accent:#FFFFFF;
+  --deep:#0E1B33;
+  --on-deep:#C9D6EC;
+  --accent-deep:#7FA3F0;
+  --shadow:0 1px 0 rgba(14,27,51,.04), 0 12px 26px -22px rgba(14,27,51,.55);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0B1220;
+    --card:#131C2E;
+    --ink:#E4EAF6;
+    --mute:#94A3BE;
+    --line:#24304A;
+    --figure-line:#7085A8;
+    --accent:#6E96F0;
+    --accent-soft:#1A2540;
+    --on-accent:#0B1220;
+    --deep:#060B16;
+    --on-deep:#C4D0E6;
+    --accent-deep:#6E96F0;
+    --shadow:0 1px 0 rgba(0,0,0,.35), 0 14px 30px -24px #000;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0B1220;
+  --card:#131C2E;
+  --ink:#E4EAF6;
+  --mute:#94A3BE;
+  --line:#24304A;
+  --figure-line:#7085A8;
+  --accent:#6E96F0;
+  --accent-soft:#1A2540;
+  --on-accent:#0B1220;
+  --deep:#060B16;
+  --on-deep:#C4D0E6;
+  --accent-deep:#6E96F0;
+  --shadow:0 1px 0 rgba(0,0,0,.35), 0 14px 30px -24px #000;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--ground);
+  color:var(--ink);
+  font-family:"Pretendard Variable",Pretendard,"Noto Sans KR",-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:16.5px;
+  line-height:1.8;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:780px;margin:0 auto;padding:56px 24px 72px;display:flex;flex-direction:column;gap:44px;overflow-wrap:anywhere}
+
+h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.035em;line-height:1.26;word-break:keep-all}
+h1{font-size:clamp(30px,5.4vw,42px);text-wrap:balance}
+h2{font-size:clamp(21px,3.4vw,26px);letter-spacing:-.03em}
+h3{font-size:clamp(18px,2.8vw,22px);letter-spacing:-.025em;text-wrap:balance}
+p{margin:0;word-break:keep-all}
+a{color:var(--accent);text-underline-offset:3px}
+.lede{font-size:clamp(16px,2.4vw,17.5px);color:var(--mute);max-width:58ch}
+.accent{color:var(--accent)}
+
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+.dash{height:3px;background:repeating-linear-gradient(90deg,var(--accent) 0 22px,transparent 22px 30px);opacity:.55}
+
+header{display:flex;flex-direction:column;gap:14px}
+section{display:flex;flex-direction:column;gap:16px}
+section > p{max-width:60ch;color:var(--mute)}
+
+.summary{
+  display:grid;gap:6px;margin:0;padding:16px 20px 16px 40px;
+  background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:4px;
+  color:var(--ink);word-break:keep-all;
+}
+.summary li::marker{color:var(--accent)}
+
+.lesson-steps{
+  --step-rail:32px;
+  --step-pad-y:16px;
+  --step-title-size:clamp(18px,2.8vw,22px);
+  --step-center:calc(1px + var(--step-pad-y) + .63 * var(--step-title-size));
+  list-style:none;margin:0;padding:0;counter-reset:lesson;
+}
+.lesson-steps > li{
+  position:relative;counter-increment:lesson;
+  display:grid;grid-template-columns:var(--step-rail) minmax(0,1fr);column-gap:16px;
+}
+.lesson-steps > li:not(:last-child){padding-bottom:22px}
+.lesson-steps > li:not(:last-child)::after{
+  content:"";position:absolute;
+  inset:var(--step-center) auto calc(-1 * var(--step-center)) calc(var(--step-rail) / 2 - 1px);
+  width:2px;background:var(--accent);
+}
+.lesson-steps > li::before{
+  content:counter(lesson);display:grid;place-items:center;
+  position:relative;z-index:1;margin-top:calc(var(--step-center) - var(--step-rail) / 2);
+  width:var(--step-rail);height:var(--step-rail);border-radius:50%;
+  background:var(--accent);color:var(--on-accent);
+  font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;
+}
+.lesson-steps .body{
+  min-width:0;display:flex;flex-direction:column;gap:10px;
+  padding:var(--step-pad-y) 20px;background:var(--card);border:1px solid var(--line);border-radius:4px;
+}
+.lesson-steps h3{font-size:var(--step-title-size)}
+.lesson-steps .body > p{color:var(--mute)}
+.step-figure{padding:12px;box-shadow:none}
+.step-figure svg{max-width:240px;margin-inline:auto}
+.step-figure figcaption{margin-top:8px}
+
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:24px;box-shadow:var(--shadow)}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:var(--mute);margin-top:16px;text-align:center;word-break:keep-all}
+
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:22px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow)}
+.note b{font-size:16.5px;font-weight:700;letter-spacing:-.02em;color:var(--accent)}
+.note p{font-size:15px;color:var(--mute);line-height:1.75}
+
+/* 단계 카드 - 자식이 둘 이상이면 반드시 .body 로 감싼다.
+   감싸지 않으면 grid/flex 항목이 쪼개져 한 글자씩 줄바꿈된다 (2026-08-22 실측 버그). */
+ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:s}
+ol.steps li{
+  counter-increment:s;display:flex;gap:16px;align-items:flex-start;
+  background:var(--card);border:1px solid var(--line);border-radius:4px;padding:16px 20px;box-shadow:var(--shadow);
+}
+ol.steps li::before{
+  content:counter(s,decimal-leading-zero);
+  flex:0 0 auto;font-size:13px;font-weight:700;letter-spacing:.06em;
+  color:var(--accent);padding-top:5px;font-variant-numeric:tabular-nums;
+}
+ol.steps .body{display:flex;flex-direction:column;min-width:0}
+ol.steps b{font-size:16px;font-weight:700;letter-spacing:-.02em;word-break:keep-all}
+ol.steps span{color:var(--mute);font-size:15px;word-break:keep-all}
+
+.deep{background:var(--deep);color:var(--on-deep);border-radius:4px;padding:26px 28px;display:flex;flex-direction:column;gap:14px}
+.deep h2{color:#fff}
+.deep .eyebrow{color:var(--accent-deep)}
+.deep ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.75}
+.deep li::marker{color:var(--accent-deep)}
+.deep b{color:#fff}
+.deep a{color:var(--accent-deep)}
+
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);word-break:keep-all}
+th{font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+td.num{font-variant-numeric:tabular-nums;text-align:right}
+.table-scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:8px 16px;box-shadow:var(--shadow)}
+
+footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:20px}
+footer .source-id{white-space:nowrap}
+footer code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+
+@media (max-width:560px){
+  figure{overflow-x:auto}
+  figure svg{min-width:470px}
+  .wrap{padding:36px 16px 56px;gap:32px}
+  .lesson-steps{--step-pad-y:12px}
+  .lesson-steps > li{column-gap:10px}
+  .lesson-steps .body{padding-inline:12px}
+  .step-figure{padding:8px}
+  .step-figure svg{min-width:0}
+}
+@media print{
+  body{background:#fff}
+  .wrap{max-width:none;padding:0}
+  figure,.note,ol.steps li{box-shadow:none;break-inside:avoid}
+  section:not(:has(.lesson-steps)),.lesson-steps > li{break-inside:avoid}
+}
+</style>
+<!-- humanized:427359a682f8 -->
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>풀 리퀘스트로 수정을 제안하고 원본에 반영합니다</h1>
+    <ul class="summary" aria-label="세 줄 요약">
+      <li>풀 리퀘스트는 프로젝트의 원본에 변경을 반영해 달라는 제안입니다.</li>
+      <li>제안을 열면 변경 기록을 이어 가는 갈래인 브랜치 두 개를 비교할 수 있습니다.</li>
+      <li>원본에 수정 내용을 합치는 병합이 끝나면 고친 파일을 원본에서 볼 수 있습니다.</li>
+    </ul>
+  </header>
+
+  <section>
+    <h2>왜 알아야 합니까?</h2>
+    <p>코드를 공개하고 외부 참여를 받는 오픈소스 프로젝트의 설치 안내에서 오타를 발견했습니다. 프로젝트 파일과 변경 기록을 담는 곳을 저장소라고 합니다. 이 예에서는 원본 저장소를 두고 변경을 제안하는 사이트인 GitHub를 사용합니다. 원본을 직접 고칠 권한이 없어도 GitHub에서 수정 제안을 보낼 수 있습니다.</p>
+  </section>
+
+  <section aria-labelledby="step-heading">
+    <h2 id="step-heading">오타 수정이 원본에 반영되는 과정</h2>
+    <ol class="lesson-steps" role="list">
+      <li>
+        <div class="body">
+          <h3>사본을 가져와 수정하고 기록을 올립니다</h3>
+          <p>GitHub의 내 계정에 원본 저장소의 사본인 포크를 만듭니다. 내 포크의 파일을 내 컴퓨터로 가져옵니다. 기존 브랜치를 그대로 두고 오타 수정 기록을 모을 작업용 브랜치를 만듭니다. 내 컴퓨터에서 오타를 고치고 작업용 브랜치에 기록합니다. 기록 하나를 커밋이라고 합니다. 작업용 브랜치의 기록을 GitHub의 내 포크에 올립니다.</p>
+          <figure class="step-figure">
+            <svg viewBox="0 0 216 292" role="img" aria-label="GitHub에서 원본 저장소의 사본인 내 포크를 만듭니다. 내 포크의 파일을 내 컴퓨터로 가져와 기존 브랜치를 유지한 채 작업용 브랜치에 오타 수정을 기록합니다. 이 기록을 GitHub의 내 포크에 올립니다." font-size="15">
+              <rect x="2" y="54" width="104" height="104" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/>
+              <rect x="110" y="54" width="104" height="104" rx="4" fill="var(--card)" stroke="var(--figure-line)"/>
+              <path d="M161 52 V32 H54 V51 M48 44 L54 51 L60 44" fill="none" stroke="var(--accent)" stroke-width="2"/>
+              <path d="M13 160 V202 M7 195 L13 202 L19 195" fill="none" stroke="var(--accent)" stroke-width="2"/>
+              <path d="M94 202 V160 M88 167 L94 160 L100 167" fill="none" stroke="var(--accent)" stroke-width="2"/>
+              <rect x="4" y="204" width="208" height="82" rx="4" fill="var(--card)" stroke="var(--figure-line)"/>
+              <path d="M106 233 V279" stroke="var(--figure-line)"/>
+              <g text-anchor="middle" fill="var(--ink)">
+                <text x="108" y="22" fill="var(--mute)">GitHub에서 사본 생성</text>
+                <text x="54" y="75">내 포크</text>
+                <text x="161" y="75">원본 저장소</text>
+                <text x="54" y="99">기존 브랜치</text>
+                <text x="54" y="122">작업용 브랜치</text>
+                <text x="54" y="145" fill="var(--accent)">오타 수정</text>
+                <text x="108" y="225">내 컴퓨터</text>
+                <text x="54" y="250">기존 브랜치</text>
+                <text x="161" y="250">작업용 브랜치</text>
+                <text x="161" y="274" fill="var(--accent)">오타 수정</text>
+              </g>
+              <text x="23" y="185" fill="var(--mute)">파일 복사</text>
+              <text x="106" y="185" fill="var(--mute)">기록 올리기</text>
+            </svg>
+            <figcaption>내 포크에서 파일을 가져와 내 컴퓨터에 수정 기록을 남긴 뒤, 내 포크에 그 기록을 올립니다.</figcaption>
+          </figure>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <h3>수정 제안을 열어 차이를 보여 줍니다</h3>
+          <p>풀 리퀘스트를 열 때 보내는 쪽으로 내 포크의 작업용 브랜치를 고릅니다. 받는 쪽으로 원본 저장소의 브랜치를 고릅니다. 어떤 오타를 왜 고쳤는지 적습니다. 제안을 열면 두 브랜치의 차이가 보입니다. 원본 파일은 병합할 때 바뀝니다.</p>
+          <figure class="step-figure">
+            <svg viewBox="0 0 216 139" role="img" aria-label="풀 리퀘스트를 열면 왼쪽 내 포크의 작업용 브랜치와 오른쪽 원본 저장소의 받는 브랜치 사이의 차이를 볼 수 있습니다. 원본은 병합 전까지 그대로입니다." font-size="15">
+              <rect x="2" y="55" width="104" height="78" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/>
+              <rect x="110" y="55" width="104" height="78" rx="4" fill="var(--card)" stroke="var(--figure-line)"/>
+              <path d="M54 53 V32 H161 V53" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 3"/>
+              <text x="108" y="22" text-anchor="middle" fill="var(--mute)">두 브랜치 차이 보기</text>
+              <g text-anchor="middle" fill="var(--ink)">
+                <text x="54" y="75">내 포크</text>
+                <text x="161" y="75">원본 저장소</text>
+                <text x="54" y="99">작업용 브랜치</text>
+                <text x="161" y="99">받는 브랜치</text>
+                <text x="54" y="121" fill="var(--mute)">보내는 쪽</text>
+                <text x="161" y="121" fill="var(--mute)">원본 그대로</text>
+              </g>
+            </svg>
+            <figcaption>풀 리퀘스트는 두 브랜치의 차이를 보여 줍니다. 원본은 병합 전까지 그대로입니다.</figcaption>
+          </figure>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <h3>검토 의견을 같은 제안에 반영합니다</h3>
+          <p>검토자는 제안을 읽고 승인하거나 작성자에게 수정을 요청할 수 있습니다. 풀 리퀘스트는 처음 고른 작업용 브랜치의 변경 내용을 계속 보여 줍니다. 검토 의견을 받은 뒤 내 컴퓨터의 같은 브랜치에 추가 수정을 기록합니다. 이 기록을 GitHub의 내 포크에 올리면 같은 제안에 표시됩니다. 받는 브랜치의 파일은 병합 전까지 그대로입니다.</p>
+          <figure class="step-figure">
+            <svg viewBox="0 0 216 261" role="img" aria-label="검토자가 같은 풀 리퀘스트에 의견을 남기면 작성자가 받습니다. 작성자가 내 포크의 작업용 브랜치에 올린 추가 수정은 같은 풀 리퀘스트에 표시됩니다. 원본 저장소의 받는 브랜치는 병합 전까지 그대로입니다." font-size="15">
+              <rect x="4" y="8" width="101" height="38" rx="4" fill="var(--card)" stroke="var(--figure-line)"/>
+              <rect x="111" y="8" width="101" height="38" rx="4" fill="var(--card)" stroke="var(--figure-line)"/>
+              <rect x="4" y="92" width="208" height="40" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/>
+              <rect x="2" y="176" width="104" height="78" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/>
+              <rect x="110" y="176" width="104" height="78" rx="4" fill="var(--card)" stroke="var(--figure-line)"/>
+              <path d="M54 90 V48 M48 55 L54 48 L60 55" fill="none" stroke="var(--accent)" stroke-width="2"/>
+              <path d="M161 48 V90 M155 83 L161 90 L167 83" fill="none" stroke="var(--accent)" stroke-width="2"/>
+              <path d="M54 174 V134 M48 141 L54 134 L60 141" fill="none" stroke="var(--accent)" stroke-width="2"/>
+              <g text-anchor="middle" fill="var(--ink)">
+                <text x="54" y="32">제안 작성자</text>
+                <text x="161" y="32">검토자</text>
+                <text x="108" y="117">같은 풀 리퀘스트</text>
+                <text x="54" y="196">내 포크</text>
+                <text x="161" y="196">원본 저장소</text>
+                <text x="54" y="220">작업용 브랜치</text>
+                <text x="161" y="220">받는 브랜치</text>
+                <text x="54" y="242" fill="var(--accent)">추가 기록</text>
+                <text x="161" y="242" fill="var(--mute)">원본 그대로</text>
+              </g>
+              <text x="65" y="75" fill="var(--mute)">의견 받기</text>
+              <text x="173" y="75" fill="var(--mute)">의견</text>
+              <text x="65" y="162" fill="var(--mute)">추가 수정 표시</text>
+            </svg>
+            <figcaption>작성자는 제안에서 의견을 받고 내 포크의 작업용 브랜치에 추가 기록을 올립니다.</figcaption>
+          </figure>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <h3>검토를 마친 변경을 원본에 합칩니다</h3>
+          <p>프로젝트 규칙에 따라 필요한 검토와 자동 검사를 마칩니다. 자동 검사는 변경이 프로젝트 기준을 충족하는지 프로그램으로 확인하는 절차입니다. 검토자는 변경을 확인합니다. 병합 권한이 있는 사람이 원본 저장소의 받는 브랜치에 수정 내용을 합칩니다. 병합이 끝나면 원본의 설치 안내에서 고친 문장을 볼 수 있습니다.</p>
+          <figure class="step-figure">
+            <svg viewBox="0 0 216 164" role="img" aria-label="병합 권한이 있는 사람이 풀 리퀘스트의 수정 내용을 오른쪽 원본 저장소의 받는 브랜치에 합칩니다. 병합 뒤에는 그 브랜치에서 고친 문장을 볼 수 있습니다." font-size="15">
+              <rect x="2" y="80" width="104" height="78" rx="4" fill="var(--card)" stroke="var(--figure-line)"/>
+              <rect x="110" y="80" width="104" height="78" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/>
+              <path d="M54 80 V58 H161 V78 M155 71 L161 78 L167 71" fill="none" stroke="var(--accent)" stroke-width="2"/>
+              <g text-anchor="middle" fill="var(--ink)">
+                <text x="108" y="24" fill="var(--mute)">병합 권한이 있는 사람</text>
+                <text x="108" y="47" fill="var(--accent)">수정 내용 병합</text>
+                <text x="54" y="100">내 포크</text>
+                <text x="161" y="100">원본 저장소</text>
+                <text x="54" y="124">작업용 브랜치</text>
+                <text x="161" y="124">받는 브랜치</text>
+                <text x="161" y="146">수정 완료</text>
+              </g>
+            </svg>
+            <figcaption>병합이 끝나면 원본 저장소의 받는 브랜치에 고친 문장이 들어 있습니다.</figcaption>
+          </figure>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section>
+    <div class="deep">
+      <h2>마지막 정리</h2>
+      <p>사본에 남긴 수정 기록을 풀 리퀘스트로 제안하고, 검토를 마친 변경을 원본에 병합합니다.</p>
+      <p><b>다음에 볼 것</b> 참여하려는 프로젝트의 안내에서 변경 제안을 받는 방법을 먼저 확인합니다.</p>
+    </div>
+  </section>
+
+  <footer>근거 <a href="https://docs.github.com/en/pull-requests/get-started/pull-request-quickstart">GitHub 풀 리퀘스트 공식 안내</a></footer>
+</div>
+</body>
+</html>

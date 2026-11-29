@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>복리로 이자가 늘어나는 과정</title>
+<style>
+/* 블루프린트 톤 - docent 디자인 토큰 정본
+   2026-08-22 확정 (사용자 3안 비교 후 A 선택)
+   색을 이 파일 밖에서 직접 쓰지 않는다. 전부 토큰 경유. */
+
+:root{
+  --ground:#F4F6FA;
+  --card:#FFFFFF;
+  --ink:#0E1B33;
+  --mute:#4C5C78;
+  --line:#DCE3EF;
+  --figure-line:#7283A1;
+  --accent:#2B57C4;
+  --accent-soft:#E2E9F8;
+  --on-accent:#FFFFFF;
+  --deep:#0E1B33;
+  --on-deep:#C9D6EC;
+  --accent-deep:#7FA3F0;
+  --shadow:0 1px 0 rgba(14,27,51,.04), 0 12px 26px -22px rgba(14,27,51,.55);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0B1220;
+    --card:#131C2E;
+    --ink:#E4EAF6;
+    --mute:#94A3BE;
+    --line:#24304A;
+    --figure-line:#7085A8;
+    --accent:#6E96F0;
+    --accent-soft:#1A2540;
+    --on-accent:#0B1220;
+    --deep:#060B16;
+    --on-deep:#C4D0E6;
+    --accent-deep:#6E96F0;
+    --shadow:0 1px 0 rgba(0,0,0,.35), 0 14px 30px -24px #000;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0B1220;
+  --card:#131C2E;
+  --ink:#E4EAF6;
+  --mute:#94A3BE;
+  --line:#24304A;
+  --figure-line:#7085A8;
+  --accent:#6E96F0;
+  --accent-soft:#1A2540;
+  --on-accent:#0B1220;
+  --deep:#060B16;
+  --on-deep:#C4D0E6;
+  --accent-deep:#6E96F0;
+  --shadow:0 1px 0 rgba(0,0,0,.35), 0 14px 30px -24px #000;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--ground);
+  color:var(--ink);
+  font-family:"Pretendard Variable",Pretendard,"Noto Sans KR",-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:16.5px;
+  line-height:1.8;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:780px;margin:0 auto;padding:56px 24px 72px;display:flex;flex-direction:column;gap:44px;overflow-wrap:anywhere}
+
+h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.035em;line-height:1.26;word-break:keep-all}
+h1{font-size:clamp(30px,5.4vw,42px);text-wrap:balance}
+h2{font-size:clamp(21px,3.4vw,26px);letter-spacing:-.03em}
+h3{font-size:clamp(18px,2.8vw,22px);letter-spacing:-.025em;text-wrap:balance}
+p{margin:0;word-break:keep-all}
+a{color:var(--accent);text-underline-offset:3px}
+.lede{font-size:clamp(16px,2.4vw,17.5px);color:var(--mute);max-width:58ch}
+.accent{color:var(--accent)}
+
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+.dash{height:3px;background:repeating-linear-gradient(90deg,var(--accent) 0 22px,transparent 22px 30px);opacity:.55}
+
+header{display:flex;flex-direction:column;gap:14px}
+section{display:flex;flex-direction:column;gap:16px}
+section > p{max-width:60ch;color:var(--mute)}
+
+.summary{
+  display:grid;gap:6px;margin:0;padding:16px 20px 16px 40px;
+  background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:4px;
+  color:var(--ink);word-break:keep-all;
+}
+.summary li::marker{color:var(--accent)}
+
+.lesson-steps{
+  --step-rail:32px;
+  --step-pad-y:16px;
+  --step-title-size:clamp(18px,2.8vw,22px);
+  --step-center:calc(1px + var(--step-pad-y) + .63 * var(--step-title-size));
+  list-style:none;margin:0;padding:0;counter-reset:lesson;
+}
+.lesson-steps > li{
+  position:relative;counter-increment:lesson;
+  display:grid;grid-template-columns:var(--step-rail) minmax(0,1fr);column-gap:16px;
+}
+.lesson-steps > li:not(:last-child){padding-bottom:22px}
+.lesson-steps > li:not(:last-child)::after{
+  content:"";position:absolute;
+  inset:var(--step-center) auto calc(-1 * var(--step-center)) calc(var(--step-rail) / 2 - 1px);
+  width:2px;background:var(--accent);
+}
+.lesson-steps > li::before{
+  content:counter(lesson);display:grid;place-items:center;
+  position:relative;z-index:1;margin-top:calc(var(--step-center) - var(--step-rail) / 2);
+  width:var(--step-rail);height:var(--step-rail);border-radius:50%;
+  background:var(--accent);color:var(--on-accent);
+  font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;
+}
+.lesson-steps .body{
+  min-width:0;display:flex;flex-direction:column;gap:10px;
+  padding:var(--step-pad-y) 20px;background:var(--card);border:1px solid var(--line);border-radius:4px;
+}
+.lesson-steps h3{font-size:var(--step-title-size)}
+.lesson-steps .body > p{color:var(--mute)}
+.step-figure{padding:12px;box-shadow:none}
+.step-figure svg{max-width:240px;margin-inline:auto}
+.step-figure figcaption{margin-top:8px}
+
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:24px;box-shadow:var(--shadow)}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:var(--mute);margin-top:16px;text-align:center;word-break:keep-all}
+
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:22px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow)}
+.note b{font-size:16.5px;font-weight:700;letter-spacing:-.02em;color:var(--accent)}
+.note p{font-size:15px;color:var(--mute);line-height:1.75}
+
+/* 단계 카드 - 자식이 둘 이상이면 반드시 .body 로 감싼다.
+   감싸지 않으면 grid/flex 항목이 쪼개져 한 글자씩 줄바꿈된다 (2026-08-22 실측 버그). */
+ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:s}
+ol.steps li{
+  counter-increment:s;display:flex;gap:16px;align-items:flex-start;
+  background:var(--card);border:1px solid var(--line);border-radius:4px;padding:16px 20px;box-shadow:var(--shadow);
+}
+ol.steps li::before{
+  content:counter(s,decimal-leading-zero);
+  flex:0 0 auto;font-size:13px;font-weight:700;letter-spacing:.06em;
+  color:var(--accent);padding-top:5px;font-variant-numeric:tabular-nums;
+}
+ol.steps .body{display:flex;flex-direction:column;min-width:0}
+ol.steps b{font-size:16px;font-weight:700;letter-spacing:-.02em;word-break:keep-all}
+ol.steps span{color:var(--mute);font-size:15px;word-break:keep-all}
+
+.deep{background:var(--deep);color:var(--on-deep);border-radius:4px;padding:26px 28px;display:flex;flex-direction:column;gap:14px}
+.deep h2{color:#fff}
+.deep .eyebrow{color:var(--accent-deep)}
+.deep ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.75}
+.deep li::marker{color:var(--accent-deep)}
+.deep b{color:#fff}
+.deep a{color:var(--accent-deep)}
+
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);word-break:keep-all}
+th{font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+td.num{font-variant-numeric:tabular-nums;text-align:right}
+.table-scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:8px 16px;box-shadow:var(--shadow)}
+
+footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:20px}
+footer .source-id{white-space:nowrap}
+footer code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+
+@media (max-width:560px){
+  figure{overflow-x:auto}
+  figure svg{min-width:470px}
+  .wrap{padding:36px 16px 56px;gap:32px}
+  .lesson-steps{--step-pad-y:12px}
+  .lesson-steps > li{column-gap:10px}
+  .lesson-steps .body{padding-inline:12px}
+  .step-figure{padding:8px}
+  .step-figure svg{min-width:0}
+}
+@media print{
+  body{background:#fff}
+  .wrap{max-width:none;padding:0}
+  figure,.note,ol.steps li{box-shadow:none;break-inside:avoid}
+  section:not(:has(.lesson-steps)),.lesson-steps > li{break-inside:avoid}
+}
+</style>
+<!-- humanized:f6548b08402f -->
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>복리는 먼저 받은 이자에도 다음 이자를 붙입니다</h1>
+    <ul class="summary" aria-label="세 줄 요약">
+      <li>이자는 돈을 맡기면 추가로 붙는 금액입니다.</li>
+      <li>복리는 이자를 더한 뒤 남은 전체 금액인 잔액을 기준으로 다음 이자를 계산하는 방식입니다.</li>
+      <li>같은 돈을 같은 조건으로 맡겨도 이자를 계산하는 방식에 따라 잔액이 달라집니다.</li>
+    </ul>
+  </header>
+
+  <section>
+    <h2>왜 알아야 합니까?</h2>
+    <p>이자를 계산하는 비율을 이율이라고 합니다. 이율이 같은 두 예금도 맡기는 기간이 끝날 때 받는 금액은 다를 수 있습니다. 예를 들어 100원을 2년 동안 연 10%(1년 기준 10%)로 맡깁니다. 이자는 1년에 한 번 붙습니다. 돈을 더 넣거나 빼지 않습니다. 세금과 수수료도 계산에서 제외합니다.</p>
+  </section>
+
+  <section aria-labelledby="step-heading">
+    <h2 id="step-heading">2년 동안 이자가 붙는 과정</h2>
+    <ol class="lesson-steps" role="list">
+      <li>
+        <div class="body">
+          <h3>첫해 이자는 맡긴 돈에서 나옵니다</h3>
+          <p>처음 맡긴 100원을 원금이라고 합니다. <span style="white-space:nowrap">10%는</span> 100분의 10이라는 뜻입니다. 첫해 이자는 100원 곱하기 10%인 10원입니다. 첫해 말 잔액은 100원에 10원을 더한 110원입니다.</p>
+          <figure class="step-figure">
+            <svg viewBox="0 0 216 122" role="img" aria-label="첫해 시작 금액 100원에 첫해 이자 10원을 더하면 첫해 말 잔액은 110원입니다." font-size="16">
+              <rect x="6" y="34" width="87" height="35" rx="4" fill="var(--card)" stroke="var(--figure-line)"/>
+              <rect x="123" y="34" width="87" height="35" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/>
+              <path d="M108 72 V90 M102 83 L108 90 L114 83" fill="none" stroke="var(--accent)" stroke-width="2"/>
+              <text x="50" y="24" text-anchor="middle" fill="var(--mute)">시작</text>
+              <text x="167" y="24" text-anchor="middle" fill="var(--mute)">첫해 이자</text>
+              <text x="50" y="57" text-anchor="middle" fill="var(--ink)">100원</text>
+              <text x="108" y="57" text-anchor="middle" fill="var(--ink)">+</text>
+              <text x="167" y="57" text-anchor="middle" fill="var(--ink)">10원</text>
+              <text x="108" y="113" text-anchor="middle" fill="var(--accent)" font-weight="700">첫해 말 110원</text>
+            </svg>
+            <figcaption>첫해 말 잔액에는 원금과 첫해 이자가 함께 들어 있습니다.</figcaption>
+          </figure>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <h3>둘째 해에는 이자에도 이자가 붙습니다</h3>
+          <p>첫해 말 잔액 110원에는 원금 100원과 첫해 이자 10원이 들어 있습니다. 둘째 해 이자는 이 잔액 110원에 10%를 곱한 11원입니다. 원금 100원에 붙은 10원과 첫해 이자 10원에 붙은 1원을 더하면 11원입니다. 둘째 해 말 잔액은 110원에 11원을 더한 121원입니다.</p>
+          <figure class="step-figure">
+            <svg viewBox="0 0 216 235" role="img" aria-label="둘째 해는 첫해 말 잔액 110원에서 시작합니다. 이자 11원은 원금 100원의 10%인 10원과 첫해 이자 10원의 10%인 1원을 더한 값입니다. 둘째 해 말 잔액은 110원에 11원을 더한 121원입니다." font-size="16">
+              <rect x="6" y="34" width="87" height="35" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/>
+              <rect x="123" y="34" width="87" height="35" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/>
+              <path d="M108 72 V90 M102 83 L108 90 L114 83" fill="none" stroke="var(--accent)" stroke-width="2"/>
+              <text x="50" y="24" text-anchor="middle" fill="var(--mute)">시작</text>
+              <text x="164" y="24" text-anchor="middle" fill="var(--mute)">둘째 해 이자</text>
+              <text x="50" y="57" text-anchor="middle" fill="var(--ink)">110원</text>
+              <text x="108" y="57" text-anchor="middle" fill="var(--ink)">+</text>
+              <text x="167" y="57" text-anchor="middle" fill="var(--ink)">11원</text>
+              <text x="108" y="113" text-anchor="middle" fill="var(--accent)" font-weight="700">둘째 해 말 121원</text>
+              <path d="M6 126 H210" stroke="var(--figure-line)"/>
+              <text x="108" y="149" text-anchor="middle" fill="var(--mute)">둘째 해 이자 11원의 구성</text>
+              <text x="12" y="187" fill="var(--ink)">원금 100원</text>
+              <text x="8" y="224" fill="var(--ink)">첫해 이자 10원</text>
+              <text x="146" y="170" text-anchor="middle" fill="var(--mute)">10%</text>
+              <text x="146" y="205" text-anchor="middle" fill="var(--mute)">10%</text>
+              <path d="M133 182 H157 M151 177 L157 182 L151 187 M133 217 H157 M151 212 L157 217 L151 222" fill="none" stroke="var(--accent)" stroke-width="2"/>
+              <text x="200" y="187" text-anchor="end" fill="var(--ink)">10원</text>
+              <text x="200" y="222" text-anchor="end" fill="var(--accent)" font-weight="700">1원</text>
+            </svg>
+            <figcaption>첫해 말 잔액 110원에서 시작합니다. 원금과 첫해 이자 각각에 10%를 곱해 더해도 둘째 해 이자는 11원입니다.</figcaption>
+          </figure>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <h3>단리와 복리를 같은 조건으로 비교합니다</h3>
+          <p>단리는 처음 맡긴 원금에만 이자가 붙는 방식입니다. 단리도 이자를 잔액에 더합니다. 다음 해 이자는 다시 원금 100원의 10%인 10원으로 계산합니다. 2년 뒤에는 100원 + 10원 + 10원 = 120원입니다. 복리는 100원 + 10원 + 11원 = 121원입니다. 복리에서 더 받은 1원은 첫해 이자 10원에 붙은 둘째 해 이자입니다.</p>
+          <figure class="step-figure">
+            <svg viewBox="0 0 216 125" role="img" aria-label="둘째 해 이자는 단리 10원과 복리 11원입니다. 둘째 해 말 잔액은 단리 120원과 복리 121원입니다." font-size="16">
+              <text x="11" y="44" fill="var(--mute)">방식</text>
+              <text x="96" y="24" text-anchor="middle" fill="var(--mute)">둘째 해</text>
+              <text x="96" y="44" text-anchor="middle" fill="var(--mute)">이자</text>
+              <text x="174" y="24" text-anchor="middle" fill="var(--mute)">둘째 해 말</text>
+              <text x="174" y="44" text-anchor="middle" fill="var(--mute)">잔액</text>
+              <rect x="6" y="52" width="204" height="31" rx="4" fill="var(--card)" stroke="var(--figure-line)"/>
+              <rect x="6" y="87" width="204" height="31" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/>
+              <text x="11" y="74" fill="var(--ink)">단리</text>
+              <text x="96" y="74" text-anchor="middle" fill="var(--ink)">10원</text>
+              <text x="174" y="74" text-anchor="middle" fill="var(--ink)">120원</text>
+              <text x="11" y="109" fill="var(--ink)">복리</text>
+              <text x="96" y="109" text-anchor="middle" fill="var(--ink)">11원</text>
+              <text x="174" y="109" text-anchor="middle" fill="var(--ink)">121원</text>
+            </svg>
+            <figcaption>둘째 해 이자 1원 차이가 둘째 해 말 잔액에 그대로 남습니다.</figcaption>
+          </figure>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section>
+    <div class="deep">
+      <h2>마지막 정리</h2>
+      <p>복리는 한 해의 이자를 잔액에 더하고 그 잔액으로 다음 해 이자를 계산합니다.</p>
+      <p><b>다음에 볼 것</b> 같은 조건에서 둘째 해 말 잔액 121원으로 3년째 이자를 계산해 봅니다. 결과는 소수점 아래까지 그대로 적습니다.</p>
+    </div>
+  </section>
+
+  <footer>근거 <a href="https://www.investor.gov/introduction-investing/investing-basics/glossary/compound-interest">Investor.gov 복리 설명</a></footer>
+</div>
+</body>
+</html>

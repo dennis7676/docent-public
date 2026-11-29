@@ -1,0 +1,344 @@
+<title>DNS로 서버 주소 찾기</title>
+<style>
+/* 블루프린트 톤 - docent 디자인 토큰 정본
+   2026-08-22 확정 (사용자 3안 비교 후 A 선택)
+   색을 이 파일 밖에서 직접 쓰지 않는다. 전부 토큰 경유. */
+
+:root{
+  --ground:#F4F6FA;
+  --card:#FFFFFF;
+  --ink:#0E1B33;
+  --mute:#4C5C78;
+  --line:#DCE3EF;
+  --figure-line:#7283A1;
+  --accent:#2B57C4;
+  --accent-soft:#E2E9F8;
+  --on-accent:#FFFFFF;
+  --deep:#0E1B33;
+  --on-deep:#C9D6EC;
+  --accent-deep:#7FA3F0;
+  --shadow:0 1px 0 rgba(14,27,51,.04), 0 12px 26px -22px rgba(14,27,51,.55);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0B1220;
+    --card:#131C2E;
+    --ink:#E4EAF6;
+    --mute:#94A3BE;
+    --line:#24304A;
+    --figure-line:#7085A8;
+    --accent:#6E96F0;
+    --accent-soft:#1A2540;
+    --on-accent:#0B1220;
+    --deep:#060B16;
+    --on-deep:#C4D0E6;
+    --accent-deep:#6E96F0;
+    --shadow:0 1px 0 rgba(0,0,0,.35), 0 14px 30px -24px #000;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0B1220;
+  --card:#131C2E;
+  --ink:#E4EAF6;
+  --mute:#94A3BE;
+  --line:#24304A;
+  --figure-line:#7085A8;
+  --accent:#6E96F0;
+  --accent-soft:#1A2540;
+  --on-accent:#0B1220;
+  --deep:#060B16;
+  --on-deep:#C4D0E6;
+  --accent-deep:#6E96F0;
+  --shadow:0 1px 0 rgba(0,0,0,.35), 0 14px 30px -24px #000;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--ground);
+  color:var(--ink);
+  font-family:"Pretendard Variable",Pretendard,"Noto Sans KR",-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:16.5px;
+  line-height:1.8;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:780px;margin:0 auto;padding:56px 24px 72px;display:flex;flex-direction:column;gap:44px;overflow-wrap:anywhere}
+
+h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.035em;line-height:1.26;word-break:keep-all}
+h1{font-size:clamp(30px,5.4vw,42px);text-wrap:balance}
+h2{font-size:clamp(21px,3.4vw,26px);letter-spacing:-.03em}
+h3{font-size:clamp(18px,2.8vw,22px);letter-spacing:-.025em;text-wrap:balance}
+p{margin:0;word-break:keep-all}
+a{color:var(--accent);text-underline-offset:3px}
+.lede{font-size:clamp(16px,2.4vw,17.5px);color:var(--mute);max-width:58ch}
+.accent{color:var(--accent)}
+
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+.dash{height:3px;background:repeating-linear-gradient(90deg,var(--accent) 0 22px,transparent 22px 30px);opacity:.55}
+
+header{display:flex;flex-direction:column;gap:14px}
+section{display:flex;flex-direction:column;gap:16px}
+section > p{max-width:60ch;color:var(--mute)}
+
+.summary{
+  display:grid;gap:6px;margin:0;padding:16px 20px 16px 40px;
+  background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:4px;
+  color:var(--ink);word-break:keep-all;
+}
+.summary li::marker{color:var(--accent)}
+
+.lesson-steps{
+  --step-rail:32px;
+  --step-pad-y:16px;
+  --step-title-size:clamp(18px,2.8vw,22px);
+  --step-center:calc(1px + var(--step-pad-y) + .63 * var(--step-title-size));
+  list-style:none;margin:0;padding:0;counter-reset:lesson;
+}
+.lesson-steps > li{
+  position:relative;counter-increment:lesson;
+  display:grid;grid-template-columns:var(--step-rail) minmax(0,1fr);column-gap:16px;
+}
+.lesson-steps > li:not(:last-child){padding-bottom:22px}
+.lesson-steps > li:not(:last-child)::after{
+  content:"";position:absolute;
+  inset:var(--step-center) auto calc(-1 * var(--step-center)) calc(var(--step-rail) / 2 - 1px);
+  width:2px;background:var(--accent);
+}
+.lesson-steps > li::before{
+  content:counter(lesson);display:grid;place-items:center;
+  position:relative;z-index:1;margin-top:calc(var(--step-center) - var(--step-rail) / 2);
+  width:var(--step-rail);height:var(--step-rail);border-radius:50%;
+  background:var(--accent);color:var(--on-accent);
+  font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;
+}
+.lesson-steps .body{
+  min-width:0;display:flex;flex-direction:column;gap:10px;
+  padding:var(--step-pad-y) 20px;background:var(--card);border:1px solid var(--line);border-radius:4px;
+}
+.lesson-steps h3{font-size:var(--step-title-size)}
+.lesson-steps .body > p{color:var(--mute)}
+.step-figure{padding:12px;box-shadow:none}
+.step-figure svg{max-width:240px;margin-inline:auto}
+.step-figure figcaption{margin-top:8px}
+
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:24px;box-shadow:var(--shadow)}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:var(--mute);margin-top:16px;text-align:center;word-break:keep-all}
+
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:22px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow)}
+.note b{font-size:16.5px;font-weight:700;letter-spacing:-.02em;color:var(--accent)}
+.note p{font-size:15px;color:var(--mute);line-height:1.75}
+
+/* 단계 카드 - 자식이 둘 이상이면 반드시 .body 로 감싼다.
+   감싸지 않으면 grid/flex 항목이 쪼개져 한 글자씩 줄바꿈된다 (2026-08-22 실측 버그). */
+ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:s}
+ol.steps li{
+  counter-increment:s;display:flex;gap:16px;align-items:flex-start;
+  background:var(--card);border:1px solid var(--line);border-radius:4px;padding:16px 20px;box-shadow:var(--shadow);
+}
+ol.steps li::before{
+  content:counter(s,decimal-leading-zero);
+  flex:0 0 auto;font-size:13px;font-weight:700;letter-spacing:.06em;
+  color:var(--accent);padding-top:5px;font-variant-numeric:tabular-nums;
+}
+ol.steps .body{display:flex;flex-direction:column;min-width:0}
+ol.steps b{font-size:16px;font-weight:700;letter-spacing:-.02em;word-break:keep-all}
+ol.steps span{color:var(--mute);font-size:15px;word-break:keep-all}
+
+.deep{background:var(--deep);color:var(--on-deep);border-radius:4px;padding:26px 28px;display:flex;flex-direction:column;gap:14px}
+.deep h2{color:#fff}
+.deep .eyebrow{color:var(--accent-deep)}
+.deep ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.75}
+.deep li::marker{color:var(--accent-deep)}
+.deep b{color:#fff}
+.deep a{color:var(--accent-deep)}
+
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);word-break:keep-all}
+th{font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+td.num{font-variant-numeric:tabular-nums;text-align:right}
+.table-scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:8px 16px;box-shadow:var(--shadow)}
+
+footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:20px}
+footer .source-id{white-space:nowrap}
+footer code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+
+@media (max-width:560px){
+  figure{overflow-x:auto}
+  figure svg{min-width:470px}
+  .wrap{padding:36px 16px 56px;gap:32px}
+  .lesson-steps{--step-pad-y:12px}
+  .lesson-steps > li{column-gap:10px}
+  .lesson-steps .body{padding-inline:12px}
+  .step-figure{padding:8px}
+  .step-figure svg{min-width:0}
+}
+@media print{
+  body{background:#fff}
+  .wrap{max-width:none;padding:0}
+  figure,.note,ol.steps li{box-shadow:none;break-inside:avoid}
+  section:not(:has(.lesson-steps)),.lesson-steps > li{break-inside:avoid}
+}
+</style>
+<!-- humanized:6bed50f341a5 -->
+<div class="wrap">
+  <header>
+    <h1>DNS는 사이트 이름으로 서버 주소를 찾습니다</h1>
+    <ul class="summary" aria-label="세 줄 요약">
+      <li>DNS는 사이트 이름에 해당하는 연결 주소를 찾는 체계입니다.</li>
+      <li>브라우저는 연결 주소를 새로 찾을 때 주소를 대신 찾아 주는 곳에 묻습니다.</li>
+      <li>주소를 받으면 웹페이지를 제공하는 웹 서버에 연결할 수 있습니다.</li>
+    </ul>
+  </header>
+
+  <section>
+    <h2>왜 알아야 합니까?</h2>
+    <p>평소 열리던 사이트에서 주소를 찾을 수 없다는 메시지가 뜰 때가 있습니다. 브라우저는 주소를 얻어야 웹페이지를 요청할 수 있습니다. 이 메시지는 주소를 찾는 단계에서 막혔다는 뜻입니다.</p>
+  </section>
+
+  <section aria-labelledby="step-heading">
+    <h2 id="step-heading">이름으로 웹페이지에 접속하는 과정</h2>
+    <ol class="lesson-steps" role="list">
+      <li>
+        <div class="body">
+          <h3>주소창에 사이트 이름을 입력합니다</h3>
+          <p>주소창에 example.com을 입력합니다. 이처럼 사이트를 찾는 데 쓰는 이름을 도메인이라고 합니다. 브라우저는 통신에 쓰는 IP 주소를 알아야 웹 서버에 연결할 수 있습니다. 192.0.2.10은 설명용 IP 주소입니다.</p>
+          <figure class="step-figure">
+            <svg viewBox="0 0 216 120" role="img" aria-label="브라우저 주소창에 example.com을 입력합니다. 브라우저에 사용 기한이 남은 IP 주소가 있으면 바로 쓰고 조회를 생략합니다." font-size="16" text-anchor="middle">
+              <rect x="8" y="4" width="200" height="112" rx="4" fill="var(--card)" stroke="var(--figure-line)"/>
+              <text x="108" y="24" fill="var(--ink)">브라우저 주소창</text>
+              <rect x="18" y="32" width="180" height="29" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/>
+              <text x="108" y="53" fill="var(--ink)">example.com</text>
+              <text x="108" y="83" fill="var(--mute)">사용할 IP 주소가 있으면</text>
+              <text x="108" y="105" fill="var(--accent)">바로 사용, 조회 생략</text>
+            </svg>
+            <figcaption>브라우저에 저장한 주소의 사용 기한이 남아 있으면 다시 묻지 않습니다.</figcaption>
+          </figure>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <h3>주소를 대신 찾는 곳에 묻습니다</h3>
+          <p>브라우저에 쓸 수 있는 주소가 없으면 주소를 대신 찾는 리졸버에 사이트 이름을 보냅니다. 리졸버에 사용 기한이 남은 응답이 있으면 그 IP 주소를 브라우저에 돌려주고 조회를 끝냅니다.</p>
+          <figure class="step-figure">
+            <svg viewBox="0 0 216 154" role="img" aria-label="쓸 수 있는 주소가 없는 브라우저가 리졸버에 example.com을 묻습니다. 리졸버는 사용 기한이 남은 IP 주소를 돌려주고 조회를 끝낼 수 있습니다." font-size="16" text-anchor="middle">
+              <rect x="4" y="53" width="60" height="41" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/>
+              <rect x="130" y="53" width="82" height="41" rx="4" fill="var(--card)" stroke="var(--figure-line)"/>
+              <path d="M171 52 V32 H34 V51 M28 44 L34 51 L40 44" fill="none" stroke="var(--accent)" stroke-width="2"/>
+              <path d="M34 95 V113 H171 V96 M165 103 L171 96 L177 103" fill="none" stroke="var(--accent)" stroke-width="2"/>
+              <text x="108" y="22" fill="var(--mute)">example.com 문의</text>
+              <text x="34" y="79" fill="var(--ink)">리졸버</text>
+              <text x="171" y="79" fill="var(--ink)">브라우저</text>
+              <text x="108" y="138" fill="var(--mute)">저장 주소로 조회 종료</text>
+            </svg>
+            <figcaption>리졸버에 쓸 수 있는 주소가 있으면 그 주소를 돌려주고 다른 서버에 묻지 않습니다.</figcaption>
+          </figure>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <h3>주소를 아는 곳까지 찾아갑니다</h3>
+          <p>리졸버에 쓸 수 있는 IP 주소도, 다음에 물을 곳의 정보도 없다고 가정합니다. 이 예에서 리졸버는 루트 서버에 먼저 묻습니다. 루트 서버는 example.com의 끝부분인 .com을 맡은 .com 서버를 안내합니다. .com 서버는 example.com 담당 서버를 안내합니다. 마지막으로 담당 서버가 등록된 IP 주소를 리졸버에 돌려줍니다.</p>
+          <figure class="step-figure">
+            <svg viewBox="0 0 216 308" role="img" aria-label="한 리졸버가 example.com을 루트 서버에 물어 .com 서버를 안내받습니다. .com 서버에 같은 이름을 물어 example.com 담당 서버를 안내받고, 담당 서버에 물어 등록된 IP 주소를 받습니다." font-size="16" text-anchor="middle">
+              <defs>
+                <marker id="dns-arrowhead" viewBox="0 0 6 6" refX="6" refY="3" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto">
+                  <path d="M0 0 L6 3 L0 6 Z" fill="var(--accent)"/>
+                </marker>
+              </defs>
+              <g fill="none" stroke="var(--accent)">
+                <line x1="4" y1="31" x2="64" y2="31"/>
+                <line x1="64" y1="31" x2="64" y2="278"/>
+                <line x1="64" y1="278" x2="4" y2="278"/>
+                <line x1="4" y1="278" x2="4" y2="31"/>
+              </g>
+              <text x="34" y="160" fill="var(--ink)">리졸버</text>
+              <g>
+                <text x="137" y="22" fill="var(--mute)">1. 이름 문의</text>
+                <g fill="none" stroke="var(--figure-line)">
+                  <line x1="124" y1="31" x2="212" y2="31"/>
+                  <line x1="212" y1="31" x2="212" y2="70"/>
+                  <line x1="212" y1="70" x2="124" y2="70"/>
+                  <line x1="124" y1="70" x2="124" y2="31"/>
+                </g>
+                <g stroke="var(--accent)" stroke-width="2" marker-end="url(#dns-arrowhead)">
+                  <line x1="67" y1="41" x2="121" y2="41"/>
+                  <line x1="121" y1="60" x2="67" y2="60"/>
+                </g>
+                <text x="168" y="56" fill="var(--ink)">루트 서버</text>
+                <text x="137" y="91" fill="var(--mute)">.com 서버 안내</text>
+              </g>
+              <g>
+                <text x="137" y="126" fill="var(--mute)">2. 이름 문의</text>
+                <g fill="none" stroke="var(--figure-line)">
+                  <line x1="124" y1="135" x2="212" y2="135"/>
+                  <line x1="212" y1="135" x2="212" y2="174"/>
+                  <line x1="212" y1="174" x2="124" y2="174"/>
+                  <line x1="124" y1="174" x2="124" y2="135"/>
+                </g>
+                <g stroke="var(--accent)" stroke-width="2" marker-end="url(#dns-arrowhead)">
+                  <line x1="67" y1="145" x2="121" y2="145"/>
+                  <line x1="121" y1="164" x2="67" y2="164"/>
+                </g>
+                <text x="168" y="160" fill="var(--ink)">.com 서버</text>
+                <text x="137" y="195" fill="var(--mute)">담당 서버 안내</text>
+              </g>
+              <g>
+                <text x="137" y="230" fill="var(--mute)">3. 이름 문의</text>
+                <g fill="none" stroke="var(--figure-line)">
+                  <line x1="124" y1="239" x2="212" y2="239"/>
+                  <line x1="212" y1="239" x2="212" y2="278"/>
+                  <line x1="212" y1="278" x2="124" y2="278"/>
+                  <line x1="124" y1="278" x2="124" y2="239"/>
+                </g>
+                <g stroke="var(--accent)" stroke-width="2" marker-end="url(#dns-arrowhead)">
+                  <line x1="67" y1="249" x2="121" y2="249"/>
+                  <line x1="121" y1="268" x2="67" y2="268"/>
+                </g>
+                <text x="168" y="264" fill="var(--ink)">담당 서버</text>
+                <text x="137" y="299" fill="var(--mute)">IP 주소 응답</text>
+              </g>
+            </svg>
+            <figcaption>한 리졸버가 세 서버에 차례로 example.com을 묻습니다. 앞의 두 서버는 문의처를, 담당 서버는 IP 주소를 돌려줍니다.</figcaption>
+          </figure>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <h3>주소를 받으면 <span style="white-space:nowrap">웹 서버에</span> 연결합니다</h3>
+          <p>리졸버가 찾은 IP 주소를 브라우저에 돌려줍니다. 브라우저는 받은 주소의 웹 서버에 연결합니다. 연결한 뒤 브라우저가 웹페이지를 요청합니다.</p>
+          <figure class="step-figure">
+            <svg viewBox="0 0 216 219" role="img" aria-label="리졸버가 IP 주소를 브라우저에 돌려줍니다. 브라우저는 그 주소의 웹 서버에 먼저 연결하고 이어서 페이지를 요청합니다. 192.0.2.10은 설명용 주소입니다." font-size="16" text-anchor="middle">
+              <rect x="4" y="32" width="60" height="41" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/>
+              <rect x="110" y="32" width="102" height="41" rx="4" fill="var(--card)" stroke="var(--figure-line)"/>
+              <rect x="110" y="139" width="102" height="75" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/>
+              <path d="M66 53 H108 M101 47 L108 53 L101 59" fill="none" stroke="var(--accent)" stroke-width="2"/>
+              <path d="M122 75 V110 H154 V137 M148 130 L154 137 L160 130" fill="none" stroke="var(--accent)" stroke-width="2"/>
+              <path d="M164 75 V82 H207 V137 M201 130 L207 137 L213 130" fill="none" stroke="var(--accent)" stroke-width="2"/>
+              <text x="108" y="22" fill="var(--mute)">IP 주소 응답</text>
+              <text x="34" y="58" fill="var(--ink)">리졸버</text>
+              <text x="161" y="58" fill="var(--ink)">브라우저</text>
+              <text x="110" y="103" text-anchor="end" fill="var(--mute)">1. 연결</text>
+              <text x="198" y="103" text-anchor="end" fill="var(--mute)">2. 요청</text>
+              <text x="161" y="160" fill="var(--ink)">웹 서버</text>
+              <text x="161" y="182" fill="var(--mute)">설명용 주소</text>
+              <text x="161" y="204" fill="var(--ink)">192.0.2.10</text>
+            </svg>
+            <figcaption>브라우저는 찾은 주소의 웹 서버에 연결한 뒤 웹페이지를 요청합니다.</figcaption>
+          </figure>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section>
+    <div class="deep">
+      <h2>마지막 정리</h2>
+      <p>브라우저는 사이트 이름에 해당하는 주소를 얻은 뒤, 그 주소의 웹 서버에 페이지를 요청합니다.</p>
+      <p><b>다음에 볼 것</b> <a href="https://www.cloudflare.com/learning/dns/what-is-a-dns-server/">DNS 서버의 종류와 역할</a> 안내에서 리졸버부터 담당 서버까지의 경로를 확인합니다.</p>
+    </div>
+  </section>
+
+  <footer>근거 <a href="https://www.rfc-editor.org/rfc/rfc1034.html">DNS 표준 <span class="source-id">RFC 1034</span></a>, <a href="https://www.rfc-editor.org/rfc/rfc5737.html">예시 주소를 정한 <span class="source-id">RFC 5737</span></a></footer>
+</div>

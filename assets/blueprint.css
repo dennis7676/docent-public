@@ -8,6 +8,7 @@
   --ink:#0E1B33;
   --mute:#4C5C78;
   --line:#DCE3EF;
+  --figure-line:#7283A1;
   --accent:#2B57C4;
   --accent-soft:#E2E9F8;
   --on-accent:#FFFFFF;
@@ -23,6 +24,7 @@
     --ink:#E4EAF6;
     --mute:#94A3BE;
     --line:#24304A;
+    --figure-line:#7085A8;
     --accent:#6E96F0;
     --accent-soft:#1A2540;
     --on-accent:#0B1220;
@@ -38,6 +40,7 @@
   --ink:#E4EAF6;
   --mute:#94A3BE;
   --line:#24304A;
+  --figure-line:#7085A8;
   --accent:#6E96F0;
   --accent-soft:#1A2540;
   --on-accent:#0B1220;
@@ -60,14 +63,15 @@ body{
 .wrap{max-width:780px;margin:0 auto;padding:56px 24px 72px;display:flex;flex-direction:column;gap:44px;overflow-wrap:anywhere}
 
 h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.035em;line-height:1.26;word-break:keep-all}
-h1{font-size:clamp(30px,5.4vw,42px)}
+h1{font-size:clamp(30px,5.4vw,42px);text-wrap:balance}
 h2{font-size:clamp(21px,3.4vw,26px);letter-spacing:-.03em}
-h3{font-size:clamp(18px,2.8vw,22px);letter-spacing:-.025em}
+h3{font-size:clamp(18px,2.8vw,22px);letter-spacing:-.025em;text-wrap:balance}
 p{margin:0;word-break:keep-all}
+a{color:var(--accent);text-underline-offset:3px}
 .lede{font-size:clamp(16px,2.4vw,17.5px);color:var(--mute);max-width:58ch}
 .accent{color:var(--accent)}
 
-.eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
 .dash{height:3px;background:repeating-linear-gradient(90deg,var(--accent) 0 22px,transparent 22px 30px);opacity:.55}
 
 header{display:flex;flex-direction:column;gap:14px}
@@ -83,6 +87,9 @@ section > p{max-width:60ch;color:var(--mute)}
 
 .lesson-steps{
   --step-rail:32px;
+  --step-pad-y:16px;
+  --step-title-size:clamp(18px,2.8vw,22px);
+  --step-center:calc(1px + var(--step-pad-y) + .63 * var(--step-title-size));
   list-style:none;margin:0;padding:0;counter-reset:lesson;
 }
 .lesson-steps > li{
@@ -91,22 +98,25 @@ section > p{max-width:60ch;color:var(--mute)}
 }
 .lesson-steps > li:not(:last-child){padding-bottom:22px}
 .lesson-steps > li:not(:last-child)::after{
-  content:"";position:absolute;inset:var(--step-rail) auto 0 calc(var(--step-rail) / 2 - 1px);
+  content:"";position:absolute;
+  inset:var(--step-center) auto calc(-1 * var(--step-center)) calc(var(--step-rail) / 2 - 1px);
   width:2px;background:var(--accent);
 }
 .lesson-steps > li::before{
   content:counter(lesson);display:grid;place-items:center;
+  position:relative;z-index:1;margin-top:calc(var(--step-center) - var(--step-rail) / 2);
   width:var(--step-rail);height:var(--step-rail);border-radius:50%;
   background:var(--accent);color:var(--on-accent);
   font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;
 }
 .lesson-steps .body{
   min-width:0;display:flex;flex-direction:column;gap:10px;
-  padding:16px 20px;background:var(--card);border:1px solid var(--line);border-radius:4px;
+  padding:var(--step-pad-y) 20px;background:var(--card);border:1px solid var(--line);border-radius:4px;
 }
+.lesson-steps h3{font-size:var(--step-title-size)}
 .lesson-steps .body > p{color:var(--mute)}
 .step-figure{padding:12px;box-shadow:none}
-.step-figure svg{max-width:420px;margin-inline:auto}
+.step-figure svg{max-width:240px;margin-inline:auto}
 .step-figure figcaption{margin-top:8px}
 
 figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:24px;box-shadow:var(--shadow)}
@@ -127,7 +137,7 @@ ol.steps li{
 }
 ol.steps li::before{
   content:counter(s,decimal-leading-zero);
-  flex:0 0 auto;font-size:12px;font-weight:700;letter-spacing:.06em;
+  flex:0 0 auto;font-size:13px;font-weight:700;letter-spacing:.06em;
   color:var(--accent);padding-top:5px;font-variant-numeric:tabular-nums;
 }
 ol.steps .body{display:flex;flex-direction:column;min-width:0}
@@ -140,23 +150,25 @@ ol.steps span{color:var(--mute);font-size:15px;word-break:keep-all}
 .deep ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.75}
 .deep li::marker{color:var(--accent-deep)}
 .deep b{color:#fff}
-.deep a{color:var(--accent-deep);text-underline-offset:3px}
+.deep a{color:var(--accent-deep)}
 
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);word-break:keep-all}
-th{font-weight:700;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+th{font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 td.num{font-variant-numeric:tabular-nums;text-align:right}
 .table-scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:8px 16px;box-shadow:var(--shadow)}
 
-footer{font-size:12.5px;color:var(--mute);border-top:1px solid var(--line);padding-top:20px}
-footer code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}
+footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:20px}
+footer .source-id{white-space:nowrap}
+footer code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
 
 @media (max-width:560px){
   figure{overflow-x:auto}
   figure svg{min-width:470px}
   .wrap{padding:36px 16px 56px;gap:32px}
+  .lesson-steps{--step-pad-y:12px}
   .lesson-steps > li{column-gap:10px}
-  .lesson-steps .body{padding:12px}
+  .lesson-steps .body{padding-inline:12px}
   .step-figure{padding:8px}
   .step-figure svg{min-width:0}
 }
